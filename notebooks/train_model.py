@@ -64,6 +64,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 # Vérifier les tailles
 print(f"Entrainement : {X_train.shape[0]} patients")
+print(f"Features : {X_train.shape}")
 print(f"Test : {X_test.shape[0]} patients")
 
 # Créer le modèle
@@ -206,3 +207,140 @@ print("\nProbabilités par classe :")
 for classe, proba in zip(model_loaded.classes_, probas):
     bar = "#" * int(proba * 30)
     print(f"{classe:8s} : {proba:.1%} {bar}")
+
+# Extraction des importances à partir du modèle entraîné
+importances = model.feature_importances_
+
+# Affichage trié par ordre décroissant
+print("Importance des variables dans le diagnostic :")
+for name, imp in sorted(zip(feature_cols, importances), key=lambda x: x[1], reverse=True):
+    print(f" {name:20s} : {imp:.3f}")
+
+# Définition des profils du test
+patient_sain = {
+        "age": 12,
+        "sexe": "F",
+        "temperature": 37.0,
+        "tension_sys": 110,
+        "toux": False,
+        "fatigue": False,
+        "maux_tete": False,
+        "region": "Dakar",
+    }
+    
+# Encoder les valeurs catégoriques
+sexe_enc = le_sexe_loaded.transform([patient_sain["sexe"]])[0]
+region_enc = le_region_loaded.transform([patient_sain["region"]])[0]
+
+# Préparer le vecteur de features
+features1 = [
+    patient_sain["age"],
+    sexe_enc,
+    patient_sain["temperature"],
+    patient_sain["tension_sys"],
+    int(patient_sain["toux"]),
+    int(patient_sain["fatigue"]),
+    int(patient_sain["maux_tete"]),
+    region_enc,
+]
+
+# Prédire
+diagnostic = model_loaded.predict([features1])[0]
+probas = model_loaded.predict_proba([features1])[0]
+proba_max = probas.max()
+
+print("\n--- Résultat du pré-diagnostic du patient sain ---")
+print(f"Patient Sain : {patient_sain['sexe']}, {patient_sain['age']} ans")
+print(f"Diagnostic : {diagnostic}")
+print(f"Probabilité : {proba_max:.1%}")
+
+print("\nProbabilités par classe :")
+for classe, proba in zip(model_loaded.classes_, probas):
+    bar = "#" * int(proba * 30)
+    print(f"{classe:8s} : {proba:.1%} {bar}")
+
+patient_adulte = {
+        "age": 40,
+        "sexe": "M",
+        "temperature": 39.5,
+        "tension_sys": 110,
+        "toux": False,
+        "fatigue": True,
+        "maux_tete": False,
+        "region": "Dakar",
+    }
+    
+# Encoder les valeurs catégoriques
+sexe_enc = le_sexe_loaded.transform([patient_adulte["sexe"]])[0]
+region_enc = le_region_loaded.transform([patient_adulte["region"]])[0]
+
+# Préparer le vecteur de features
+features2 = [
+    patient_adulte["age"],
+    sexe_enc,
+    patient_adulte["temperature"],
+    patient_adulte["tension_sys"],
+    int(patient_adulte["toux"]),
+    int(patient_adulte["fatigue"]),
+    int(patient_adulte["maux_tete"]),
+    region_enc,
+]
+
+# Prédire
+diagnostic = model_loaded.predict([features2])[0]
+probas = model_loaded.predict_proba([features2])[0]
+proba_max = probas.max()
+
+print("\n--- Résultat du pré-diagnostic du patient adulte avec forte fievre ---")
+print(f"Patient Adulte : {patient_adulte['sexe']}, {patient_adulte['age']} ans")
+print(f"Diagnostic : {diagnostic}")
+print(f"Probabilité : {proba_max:.1%}")
+
+print("\nProbabilités par classe :")
+for classe, proba in zip(model_loaded.classes_, probas):
+    bar = "#" * int(proba * 30)
+    print(f"{classe:8s} : {proba:.1%} {bar}")
+
+patient_age = {
+        "age": 70,
+        "sexe": "M",
+        "temperature": 37.5,
+        "tension_sys": 110,
+        "toux": True,
+        "fatigue": False,
+        "maux_tete": False,
+        "region": "Dakar",
+    }
+    
+# Encoder les valeurs catégoriques
+sexe_enc = le_sexe_loaded.transform([patient_age["sexe"]])[0]
+region_enc = le_region_loaded.transform([patient_age["region"]])[0]
+
+# Préparer le vecteur de features
+features3 = [
+    patient_age["age"],
+    sexe_enc,
+    patient_age["temperature"],
+    patient_age["tension_sys"],
+    int(patient_age["toux"]),
+    int(patient_age["fatigue"]),
+    int(patient_age["maux_tete"]),
+    region_enc,
+]
+
+# Prédire
+diagnostic = model_loaded.predict([features3])[0]
+probas = model_loaded.predict_proba([features3])[0]
+proba_max = probas.max()
+
+print("\n--- Résultat du pré-diagnostic du patient agé présentant une toux ---")
+print(f"Patient Agé : {patient_age['sexe']}, {patient_age['age']} ans")
+print(f"Diagnostic : {diagnostic}")
+print(f"Probabilité : {proba_max:.1%}")
+
+print("\nProbabilités par classe :")
+for classe, proba in zip(model_loaded.classes_, probas):
+    bar = "#" * int(proba * 30)
+    print(f"{classe:8s} : {proba:.1%} {bar}")
+
+
