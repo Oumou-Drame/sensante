@@ -162,3 +162,13 @@ def predict(patient: PatientInput):
         confiance=confiance,
         message=messages.get(diagnostic, "Consultez un médecin.")
     )
+
+@app.get("/model-info")
+def get_model_info():
+    """Renvoie les informations sur le modèle."""
+    return {
+        "type du modele": type(model).__name__,
+        "Classes": list(model.classes_),
+        "Nombre de features": model.n_features_in_,
+        "Nombre d'arbres": model.n_estimators
+    }
