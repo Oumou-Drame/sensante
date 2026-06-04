@@ -165,6 +165,7 @@
             </div>
 
         </div>
+        <div id="historique-section"></div>
     </main>
 
     <!-- Footer -->
@@ -176,6 +177,7 @@
     <script>
         // URL de l'API (à changer si l'API est ailleurs)
         const API_URL = "http://localhost:8000";
+        const historique = [];
 
         async function diagnostiquer() {
 
@@ -292,28 +294,32 @@
                     bg: "bg-red-100",
                     text: "text-red-800",
                     bar: "bg-red-500",
-                    badge: "bg-red-500"
+                    badge: "bg-red-500",
+                    icone: '🌡️'
                 },
 
                 grippe: {
                     bg: "bg-orange-100",
                     text: "text-orange-800",
                     bar: "bg-orange-500",
-                    badge: "bg-orange-500"
+                    badge: "bg-orange-500",
+                    icone: '😷'
                 },
 
                 typh: {
                     bg: "bg-yellow-100",
                     text: "text-yellow-800",
                     bar: "bg-yellow-500",
-                    badge: "bg-yellow-500"
+                    badge: "bg-yellow-500",
+                    icone: '🤢'
                 },
 
                 sain: {
                     bg: "bg-green-100",
                     text: "text-green-800",
                     bar: "bg-green-500",
-                    badge: "bg-green-500"
+                    badge: "bg-green-500",
+                    icone: '✨'
                 }
             };
 
@@ -324,10 +330,61 @@
             const pct = Math.round(
                 r.probabilite * 100
             );
+            historique.push({
+                diagnostic: r.diagnostic || "sain",
+                probabilite: pct
+            });
+            let displayHistorique = `
+    <div class="bg-white rounded-xl shadow-md p-6 mt-6">
+        <h3 class="font-bold text-gray-800 mb-4 text-base border-b pb-2 flex items-center gap-2">
+             Historique des 5 dernières consultations
+        </h3>
+        <div class="space-y-3">`;
+            if (historique.length <= 4) {
+                for (let i = 0; i < historique.length; i++) {
+                    const historiqueObject = historique[i];
+                    const { diagnostic, probabilite } = historiqueObject;
+                    const html = `
+                <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-100 hover:shadow-sm transition">
+                <div>
+            <div class="text-sm font-semibold text-gray-800"> Patient ${i + 1}</div>
+            <div class="text-xs text-gray-500 mt-0.5">Diagnostic : <span class="uppercase font-medium text-gray-700">${diagnostic}</span></div>
+            <div class="text-right"> 
+                <span class="text-xs text-gray-400 block">Probabilité</span>
+                <span class="text-sm font-bold text-blue-600">${probabilite}%</span>
+            </div>
+               </div>
+            `;
+                    displayHistorique += html;
 
+                }
+                document.querySelector('#historique-section')
+                    .innerHTML = displayHistorique;
+            } else {
+                for (let i = historique.length - 1; i >= historique.length - 5; i--) {
+                    const historiqueObject = historique[i];
+                    const { diagnostic, probabilite } = historiqueObject;
+                    const html = `
+           <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-100 hover:shadow-sm transition">
+                <div>
+            <div class="text-sm font-semibold text-gray-800"> Patient ${i + 1}</div>
+            <div class="text-xs text-gray-500 mt-0.5">Diagnostic : <span class="uppercase font-medium text-gray-700">${diagnostic}</span></div>
+            <div class="text-right"> 
+                <span class="text-xs text-gray-400 block">Probabilité</span>
+                <span class="text-sm font-bold text-blue-600">${probabilite}%</span>
+            </div>
+               </div>
+            `;
+                    displayHistorique += html;
+
+                }
+                document.querySelector('#historique-section')
+                    .innerHTML = displayHistorique;
+            }
             const section = document.getElementById(
                 "result-section"
             );
+
 
             section.innerHTML = `
         <div class="bg-white rounded-xl shadow-md p-6">
@@ -343,7 +400,7 @@
                 </p>
 
                 <p class="text-2xl font-bold ${c.text} uppercase mt-1">
-                    ${r.diagnostic}
+                    ${r.diagnostic} <span>${c.icone}</span>
                 </p>
 
             </div>
@@ -396,6 +453,7 @@
             </div>
 
         </div>
+       
     `;
         }
 
